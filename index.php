@@ -26,8 +26,14 @@ session_start();
       if(!empty($user_name) && !empty($password) && !is_numeric($user_name))
 		  {
 			  //read from database
-			  $query = "select * from users where user_name = '$user_name' limit 1";
-			  $result = mysqli_query($con, $query);
+			  $stmt = mysqli_prepare($con, "select * from users where user_name = ? limit 1");
+			  $result = false;
+			  if($stmt)
+			  {
+			    mysqli_stmt_bind_param($stmt, "s", $user_name);
+			    mysqli_stmt_execute($stmt);
+			    $result = mysqli_stmt_get_result($stmt);
+			  }
         
 			  if($result)
 			  {
@@ -64,8 +70,14 @@ session_start();
       $password = $_POST['password'];
 
       //Must have different name
-      $query = "SELECT * FROM users WHERE user_name = '$user_name'";
-      $result = mysqli_query($con, $query);
+      $stmt = mysqli_prepare($con, "SELECT * FROM users WHERE user_name = ?");
+      $result = false;
+      if($stmt)
+      {
+        mysqli_stmt_bind_param($stmt, "s", $user_name);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+      }
 
       if ($result && mysqli_num_rows($result) > 0) 
       {
@@ -76,9 +88,12 @@ session_start();
         if(!empty($user_name) && !empty($password) && !is_numeric($user_name) )
         {
           $user_id = rand_num(20);
-          $query = "insert into users (user_id,user_name,password) values ('$user_id','$user_name','$password')";
-
-          mysqli_query($con, $query);
+          $stmt = mysqli_prepare($con, "insert into users (user_id,user_name,password) values (?,?,?)");
+          if($stmt)
+          {
+            mysqli_stmt_bind_param($stmt, "sss", $user_id, $user_name, $password);
+            mysqli_stmt_execute($stmt);
+          }
           $Success = "yes";
         }
         else
