@@ -16,12 +16,13 @@ if ($_SERVER['REQUEST_METHOD'] == "POST")
 	$user_data['operation'] = $operation;
 	$user_data['result'] = $result;
 	
-	$escapedOperation = mysqli_real_escape_string($con, $operation);
-	$escapedResult = mysqli_real_escape_string($con, $result);
-
-	$query = "UPDATE users SET operation = '$escapedOperation', result = '$escapedResult' WHERE user_id = '{$user_data['user_id']}'";
-
-	mysqli_query($con, $query);
+	$user_id = $user_data['user_id'];
+	$stmt = mysqli_prepare($con, "UPDATE users SET operation = ?, result = ? WHERE user_id = ?");
+	if($stmt)
+	{
+	  mysqli_stmt_bind_param($stmt, "sss", $operation, $result, $user_id);
+	  mysqli_stmt_execute($stmt);
+	}
 }
 ?>
 
